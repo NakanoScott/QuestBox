@@ -1,0 +1,122 @@
+# QuestBox — Meta Quest 3 实用工具箱
+
+专为中国大陆及进阶 **Meta Quest 3 / Horizon OS（Android 12–14）** 用户打造的原生 2D 悬浮窗系统工具箱。采用极简苹果风深色卡片设计，针对 VR 手柄射线与 90Hz 流畅缩放/滑动专门优化，所有系统与网络修改**安全可逆、严格防变砖**。
+
+---
+
+## 核心功能
+
+1. **网络与系统修复（L2 + L3）**
+   - **Wi-Fi 204 连通性检测修复**：内置小米 / 华为 / V2EX 节点与自定义 URL，支持先实测 HTTP 204 状态码与延迟后再写入，同步配置国内备用回退节点（`captive_portal_fallback_url`），彻底消除国内网络下 Wi-Fi 叹号与 0 格信号假象。
+   - **WLAN「无法自动连接」一键修复（L3）**：针对修改 204 前已被系统标记为 `NETWORK_SELECTION_DISABLED_NO_INTERNET_PERMANENT` 的历史已保存 Wi-Fi，直接通过系统 `IWifiManager` 清除禁用标记并恢复自动加入。
+   - **NTP 国内校时服务器**：一键切换阿里云 / 腾讯云 / 自定义 NTP。
+   - **强制可逆快照**：首次修改前自动快照系统原始值，支持单项还原、恢复快照或一键全部清除为 Horizon OS 出厂默认。
+2. **关闭自动更新（独立功能区，L3）**
+   - 针对新版 Horizon OS（2.3+ / v82+）锁死 `pm disable-user com.oculus.updater` 的限制，提供 **6 层可逆彻底拦截**：
+     1. 内核级 eBPF 专属断网防火墙（仅阻断 `com.oculus.updater` 独立 UID，不影响 Meta 商店、联机游戏与 Clash/NekoBox）
+     2. 移出系统省电白名单（`cmd deviceidle sys-whitelist`）
+     3. AppOps 限制后台运行 / 严格后台 / 前台保活 / 休眠唤醒
+     4. NetPolicy 后台联网黑名单
+     5. Android 全局 OTA 开关（`ota_disable_automatic_update=1`）
+     6. 受限休眠桶 + 强行停止更新进程
+   - 内置一键复制 **Clash / Mihomo 按包名精准屏蔽规则** 与 **路由器 / AdGuard 官方更新域名规则**（重启零依赖），支持一键恢复自动更新。
+3. **应用管理与快捷卸载（L1 + L3）**
+   - 智能分类：`侧载 2D 应用` / `VR 应用与游戏` / `已冻结应用` / `系统应用（默认隐藏）`。
+   - 支持快捷启动、L1 系统卸载、L3 批量静默卸载、冻结/解冻与原生详情页容错跳转。
+   - 硬编码防变砖白名单，禁止对 `com.oculus.*`、`com.meta.*`、`com.facebook.*` 及 Android 核心组件执行卸载/冻结。
+4. **自启动与后台管控（L3）**
+   - 可视化管控 `RUN_IN_BACKGROUND`、`RUN_ANY_IN_BACKGROUND`、`BOOT_COMPLETED`（在无该 AppOp 的 Horizon OS 上自动切换为强停拦截 + 受限休眠桶，可彻底压制 APKPure 等后台常驻软件）、`START_FOREGROUND`（前台服务保活）与 `WAKE_LOCK`。
+5. **权限总管（L1 只读 + L3 直改）**
+   - 分类查看相机、麦克风、存储、定位、蓝牙、悬浮窗、通知等敏感权限，激活 L3 后支持应用内直接开关。
+
+---
+
+## 电脑有线 ADB 完整指令速查（推荐，最方便）
+
+> **前置条件**：
+> 1. 在手机 Meta Horizon App 中开启头显的 **开发者模式**。
+> 2. 用 USB-C 数据线连接 Quest 3 与电脑，戴上头显勾选 **「始终允许此计算机进行 USB 调试」**。
+> 3. 若需使用 **L3 高级功能**，请先在头显中安装 [Shizuku](https://github.com/RikkaApps/Shizuku/releases)（包名：`moe.shizuku.privileged.api`）。
+>
+> 以下所有指令均已适配 **macOS (zsh/bash) / Linux / Windows CMD / Windows PowerShell 5.1 & 7**，直接复制粘贴执行即可。
+
+### 1. 检查头显连接状态
+```bash
+adb devices
+```
+确认输出中出现你的设备序列号且状态为 `device`。
+
+### 2. 安装 / 覆盖安装 QuestBox
+```bash
+adb install -r QuestBox-v1.0.0-prerelease.apk
+```
+*(可选) 安装后立即触发 ART 全量 AOT 编译，首帧即享极致 90Hz 流畅度：*
+```bash
+adb shell cmd package compile -m speed -f com.questbox.app
+```
+
+### 3. 开启 L2 全局配置权限（永久生效，重启不失效）
+解锁修改/还原 Wi-Fi 204 节点、备用回退节点与 NTP 时间服务器（仅需执行一次，卸载前永久有效）：
+```bash
+adb shell pm grant com.questbox.app android.permission.WRITE_SECURE_SETTINGS
+```
+
+### 4. 启动 L3 Shizuku 服务（解锁 WLAN 无法自动连接修复、关闭自动更新、自启动管控、冻结/批量卸载、权限直改）
+> 注：头显每次重启后需重新激活 Shizuku 服务，但此前写入的后台限制、冻结状态、网络与大部分自动更新策略会持久保留。
+
+- **Shizuku v13.5 及以上（当前推荐，通用动态路径，兼容所有系统终端）**：
+```bash
+adb shell "pm path moe.shizuku.privileged.api | grep base.apk | head -n 1 | sed 's/^package://;s:base.apk:lib/arm64/libshizuku.so:' | sh"
+```
+- **旧版 Shizuku（v13.4 及以下）**：
+```bash
+adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh
+```
+
+### 5. 一键同时开启 L2 + L3（连数据线时最省事的组合命令）
+一条命令同时授予 L2 永久权限并启动 L3 Shizuku 服务（启动后在头显打开 QuestBox 点击顶部 L3 状态条完成一次授权即可）：
+```bash
+adb shell "pm grant com.questbox.app android.permission.WRITE_SECURE_SETTINGS && pm path moe.shizuku.privileged.api | grep base.apk | head -n 1 | sed 's/^package://;s:base.apk:lib/arm64/libshizuku.so:' | sh"
+```
+
+---
+
+## 进阶：Clash / 路由器永久屏蔽 Quest 3 自动更新规则
+
+如果头显上运行了 Clash / Mihomo 或家庭网络配有软路由 / AdGuard，可配合以下规则实现**重启零依赖**永久屏蔽系统更新：
+
+- **头显本机 Clash / Mihomo 精准按包名屏蔽（最推荐，不影响商店/联机/登录）**：
+```yaml
+- PROCESS-NAME,com.oculus.updater,REJECT
+```
+
+- **路由器 / Clash / AdGuard 域名屏蔽规则（实测提取自 Quest 3 `OSUpdater.apk`）**：
+```yaml
+# 1) 拦截 OTA 固件更新域名（推荐）
+- DOMAIN-SUFFIX,updates.oculus.com,REJECT
+- DOMAIN,graph-fallback.oculus.com,REJECT
+- DOMAIN,graph.facebook-hardware.com,REJECT
+
+# 2) 如需连“检查更新”也彻底阻断可取消注释（注意：会同时影响 Meta 官方商店）
+# - DOMAIN,graph.oculus.com,REJECT
+# - DOMAIN,meta.graph.meta.com,REJECT
+# - DOMAIN,securecdn.oculus.com,REJECT
+```
+
+---
+
+## 本地构建
+
+- JDK 17 + Android SDK (API 35)
+- 单元测试与 R8 Release 构建：
+```bash
+./gradlew testDebugUnitTest assembleRelease
+```
+- 如需使用自有正式签名，可在项目根目录创建 `keystore.properties`（已被 `.gitignore` 忽略，切勿提交到仓库）：
+```properties
+storeFile=release.jks
+storePassword=your_store_password
+keyAlias=your_key_alias
+keyPassword=your_key_password
+```
+未配置 `keystore.properties` 时，本地构建会默认使用本机 Android Debug 签名以方便 Quest 3 侧载覆盖安装。

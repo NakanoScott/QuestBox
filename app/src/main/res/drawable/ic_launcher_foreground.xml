@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Clean minimalist Apple-style QuestBox visor + toolbox emblem -->
+    <path
+        android:fillColor="#0A84FF"
+        android:pathData="M24,38 C24,31.4 29.4,26 36,26 L72,26 C78.6,26 84,31.4 84,38 L84,56 C84,62.6 78.6,68 72,68 L61.5,68 C58.8,68 56.8,65.2 54,65.2 C51.2,65.2 49.2,68 46.5,68 L36,68 C29.4,68 24,62.6 24,56 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37,43 C37,40.8 38.8,39 41,39 L67,39 C69.2,39 71,40.8 71,43 L71,51 C71,53.2 69.2,55 67,55 L41,55 C38.8,55 37,53.2 37,51 Z" />
+    <path
+        android:fillColor="#0A84FF"
+        android:pathData="M43,45 L49,45 L49,49 L43,49 Z M59,45 L65,45 L65,49 L59,49 Z" />
+    <path
+        android:fillColor="#30D158"
+        android:pathData="M40,75 C40,73.3 41.3,72 43,72 L65,72 C66.7,72 68,73.3 68,75 C68,76.7 66.7,78 65,78 L43,78 C41.3,78 40,76.7 40,75 Z" />
+</vector>
