@@ -9,6 +9,10 @@
 
 专为中国大陆及进阶 **Meta Quest 3 / Horizon OS（Android 12–14）** 用户打造的原生 2D 悬浮窗系统工具箱。采用极简苹果风深色卡片设计，针对 VR 手柄射线与 90Hz 流畅缩放/滑动专门优化，所有系统与网络修改**安全可逆、严格防变砖**。
 
+## 实机预览（Meta Quest 3）
+
+![QuestBox 在 Meta Quest 3 中的实机运行效果](docs/screenshots/quest3-preview.png)
+
 ---
 
 ## 核心功能
