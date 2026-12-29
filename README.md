@@ -43,7 +43,7 @@
 > **前置条件**：
 > 1. 在手机 Meta Horizon App 中开启头显的 **开发者模式**。
 > 2. 用 USB-C 数据线连接 Quest 3 与电脑，戴上头显勾选 **「始终允许此计算机进行 USB 调试」**。
-> 3. 若需使用 **L3 高级功能**，请先在头显中安装 [Shizuku](https://github.com/RikkaApps/Shizuku/releases)（包名：`moe.shizuku.privileged.api`）。
+> 3. 若需使用 **L3 高级功能**，请先在头显中安装 **Shizuku**（包名：`moe.shizuku.privileged.api`），APK 下载地址（GitHub Releases）：https://github.com/RikkaApps/Shizuku/releases
 >
 > 以下所有指令均已适配 **macOS (zsh/bash) / Linux / Windows CMD / Windows PowerShell 5.1 & 7**，直接复制粘贴执行即可。
 
