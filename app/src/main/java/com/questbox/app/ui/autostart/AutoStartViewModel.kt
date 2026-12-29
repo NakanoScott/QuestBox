@@ -132,7 +132,21 @@ class AutoStartViewModel(
     }
 
     fun toggleShowSystemApps() {
-        updateState { it.copy(showSystemApps = !it.showSystemApps) }
+        updateState { state ->
+            val nextShow = !state.showSystemApps
+            val nextExpanded = if (nextShow) {
+                state.expandedPackageName
+            } else {
+                val expandedIsSystem = state.expandedPackageName?.let { pkg ->
+                    state.apps.any { it.packageName == pkg && it.isSystemApp }
+                } == true
+                if (expandedIsSystem) null else state.expandedPackageName
+            }
+            state.copy(
+                showSystemApps = nextShow,
+                expandedPackageName = nextExpanded
+            )
+        }
     }
 
     fun toggleRestrictedFilter(l3Ready: Boolean) {

@@ -152,7 +152,26 @@ class PermissionsViewModel(
     }
 
     fun toggleShowSystemApps() {
-        updateState { it.copy(showSystemApps = !it.showSystemApps) }
+        val nextShow = !_uiState.value.showSystemApps
+        val selectedIsSystem = _uiState.value.selectedApp?.isSystemApp == true
+        if (!nextShow && selectedIsSystem) {
+            permissionLoadJob?.cancel()
+        }
+        updateState { state ->
+            if (!nextShow && state.selectedApp?.isSystemApp == true) {
+                state.copy(
+                    showSystemApps = false,
+                    selectedApp = null,
+                    permissions = emptyList(),
+                    permissionsLoadError = null,
+                    isLoadingPermissions = false,
+                    mutatingPermission = null,
+                    showL1DegradedDialog = false
+                )
+            } else {
+                state.copy(showSystemApps = nextShow)
+            }
+        }
     }
 
     fun selectApp(app: InstalledAppInfo) {

@@ -52,7 +52,7 @@ class AppRepository(
                 packageName
             }
 
-            val isSystemApp = (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+            val isSystemApp = isSystemPackage(packageName, appInfo)
             val isFrozen = isPackageFrozen(pm, packageName, appInfo)
             val isVrApp = detectVrApp(pkgInfo, appInfo, vrLauncherPackages)
             val hasBootCompleted =
@@ -238,6 +238,17 @@ class AppRepository(
             emptyList()
         }
         return resolved.mapNotNull { it.activityInfo?.packageName }.toSet()
+    }
+
+    private fun isSystemPackage(packageName: String, appInfo: ApplicationInfo): Boolean {
+        val systemFlags = ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP
+        if ((appInfo.flags and systemFlags) != 0) return true
+        if (SafetyWhitelist.isSystemPartitionPath(appInfo.sourceDir) ||
+            SafetyWhitelist.isSystemPartitionPath(appInfo.publicSourceDir)
+        ) {
+            return true
+        }
+        return SafetyWhitelist.isBuiltInSystemPackage(packageName)
     }
 
     private fun isPackageFrozen(

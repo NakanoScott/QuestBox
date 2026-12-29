@@ -228,7 +228,7 @@ fun AppsScreen(
 
                     VrSwitchRow(
                         title = "显示系统应用（默认隐藏）",
-                        subtitle = "开启后显示系统应用分类；核心系统组件仍受防变砖保护，禁止卸载与冻结",
+                        subtitle = "默认隐藏所有系统与 Horizon OS 内置应用；仅在手动开启后显示，核心系统组件仍受防变砖保护禁止卸载与冻结",
                         checked = uiState.showSystemApps,
                         onCheckedChange = viewModel::setShowSystemApps
                     )

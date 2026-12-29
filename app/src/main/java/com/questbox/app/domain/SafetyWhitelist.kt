@@ -29,6 +29,29 @@ object SafetyWhitelist {
         "com.questbox.app" // Protect QuestBox itself from accidental self-brick/freeze
     )
 
+    // Prefixes for Android / Horizon OS / Qualcomm built-in system packages, including
+    // Meta OTA-updated system apps in /data/app that may not carry ApplicationInfo.FLAG_SYSTEM.
+    private val BUILTIN_SYSTEM_PREFIXES = listOf(
+        "com.oculus.",
+        "com.meta.",
+        "com.facebook.",
+        "com.android.",
+        "android.",
+        "com.qualcomm.",
+        "com.qti.",
+        "vendor.",
+        "org.codeaurora."
+    )
+
+    private val SYSTEM_PARTITION_PREFIXES = listOf(
+        "/system/",
+        "/system_ext/",
+        "/product/",
+        "/vendor/",
+        "/odm/",
+        "/apex/"
+    )
+
     private val PACKAGE_NAME_REGEX = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)*$")
     private val PERMISSION_NAME_REGEX = Regex("^[a-zA-Z0-9_.]+$")
     private val APPOP_NAME_REGEX = Regex("^[A-Z0-9_]+$")
@@ -76,6 +99,25 @@ object SafetyWhitelist {
         val trimmed = packageName.trim()
         if (trimmed == "com.questbox.app") return false
         return isProtectedPackage(trimmed)
+    }
+
+    /**
+     * Returns true if the package belongs to Horizon OS / Android / Qualcomm built-in system
+     * software, even when updated to /data/app without ApplicationInfo.FLAG_SYSTEM.
+     */
+    fun isBuiltInSystemPackage(packageName: String): Boolean {
+        val trimmed = packageName.trim()
+        if (trimmed.isEmpty() || trimmed == "com.questbox.app") return false
+        if (trimmed == "android" || isCoreSystemProtected(trimmed)) return true
+        return BUILTIN_SYSTEM_PREFIXES.any { trimmed.startsWith(it) }
+    }
+
+    /**
+     * Returns true if an APK path resides on a read-only system/vendor/product partition.
+     */
+    fun isSystemPartitionPath(apkPath: String?): Boolean {
+        if (apkPath.isNullOrBlank()) return false
+        return SYSTEM_PARTITION_PREFIXES.any { apkPath.startsWith(it) }
     }
 
     fun isValidPackageName(packageName: String): Boolean {

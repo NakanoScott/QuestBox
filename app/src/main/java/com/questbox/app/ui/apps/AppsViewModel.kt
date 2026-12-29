@@ -52,18 +52,18 @@ class AppsViewModel(
         _uiState.update { prev ->
             val next = transform(prev)
             val appsChanged = next.allApps !== prev.allApps
+            val showSystemChanged = next.showSystemApps != prev.showSystemApps
             val filterChanged = appsChanged ||
+                showSystemChanged ||
                 next.selectedCategory != prev.selectedCategory ||
-                next.showSystemApps != prev.showSystemApps ||
                 next.searchQuery != prev.searchQuery
             val selectionChanged = appsChanged || next.selectedPackages != prev.selectedPackages
 
             if (!appsChanged && !filterChanged && !selectionChanged) {
                 next
             } else {
-                val counts = if (appsChanged) {
-                    val map = EnumMapHelper.countByCategory(next.allApps)
-                    map
+                val counts = if (appsChanged || showSystemChanged) {
+                    EnumMapHelper.countByCategory(next.allApps, next.showSystemApps)
                 } else {
                     next.categoryCounts
                 }
@@ -106,6 +106,9 @@ class AppsViewModel(
         }
         val query = searchQuery.trim()
         return allApps.filter { app ->
+            if (!showSystemApps && app.isSystemApp) {
+                return@filter false
+            }
             app.primaryCategory == selectedCategory && (
                 query.isEmpty() ||
                     app.appName.contains(query, ignoreCase = true) ||
@@ -115,12 +118,16 @@ class AppsViewModel(
     }
 
     private object EnumMapHelper {
-        fun countByCategory(apps: List<InstalledAppInfo>): Map<AppCategory, Int> {
+        fun countByCategory(
+            apps: List<InstalledAppInfo>,
+            showSystemApps: Boolean
+        ): Map<AppCategory, Int> {
             val counts = HashMap<AppCategory, Int>(AppCategory.entries.size)
             for (cat in AppCategory.entries) {
                 counts[cat] = 0
             }
             for (app in apps) {
+                if (!showSystemApps && app.isSystemApp) continue
                 val cat = app.primaryCategory
                 counts[cat] = (counts[cat] ?: 0) + 1
             }
@@ -184,15 +191,24 @@ class AppsViewModel(
                 state.selectedPackages
             } else {
                 val systemPkgs = state.allApps
-                    .filter { it.isSystemApp && !it.isFrozen }
+                    .filter { it.isSystemApp }
                     .map { it.packageName }
                     .toSet()
                 state.selectedPackages - systemPkgs
             }
+            val nextExpanded = if (show) {
+                state.expandedPackageName
+            } else {
+                val expandedIsSystem = state.expandedPackageName?.let { pkg ->
+                    state.allApps.any { it.packageName == pkg && it.isSystemApp }
+                } == true
+                if (expandedIsSystem) null else state.expandedPackageName
+            }
             state.copy(
                 showSystemApps = show,
                 selectedCategory = nextCategory,
-                selectedPackages = nextSelected
+                selectedPackages = nextSelected,
+                expandedPackageName = nextExpanded
             )
         }
     }

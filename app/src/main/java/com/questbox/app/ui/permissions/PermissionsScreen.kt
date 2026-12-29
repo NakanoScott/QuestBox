@@ -347,7 +347,7 @@ private fun AppSelectorPane(
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = "显示系统应用",
+                            text = "显示系统应用（默认隐藏）",
                             style = MaterialTheme.typography.labelLarge,
                             maxLines = 1
                         )

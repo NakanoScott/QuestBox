@@ -106,4 +106,43 @@ class SafetyWhitelistTest {
         assertTrue(SafetyWhitelist.isValidAppOpMode("default"))
         assertFalse(SafetyWhitelist.isValidAppOpMode("errored"))
     }
+
+    @Test
+    fun `built-in Horizon OS and Android system packages are classified as system apps`() {
+        val systemPkgs = listOf(
+            "com.oculus.browser",
+            "com.oculus.tv",
+            "com.oculus.updater",
+            "com.meta.horizon.platform",
+            "com.meta.worlds",
+            "com.facebook.spatial_persistence_service",
+            "android",
+            "com.android.bluetooth",
+            "com.android.networkstack",
+            "com.qualcomm.qti.services.systemhelper",
+            "com.qti.diagservice"
+        )
+        systemPkgs.forEach { pkg ->
+            assertTrue("Expected $pkg to be classified as built-in system app", SafetyWhitelist.isBuiltInSystemPackage(pkg))
+        }
+
+        val userPkgs = listOf(
+            "com.questbox.app",
+            "com.bilibili.app.in",
+            "com.beatgames.beatsaber",
+            "org.videolan.vlc",
+            "moe.shizuku.privileged.api",
+            "com.apkpure.aegon"
+        )
+        userPkgs.forEach { pkg ->
+            assertFalse("Expected $pkg NOT to be classified as built-in system app", SafetyWhitelist.isBuiltInSystemPackage(pkg))
+        }
+
+        assertTrue(SafetyWhitelist.isSystemPartitionPath("/system/priv-app/SystemUI/SystemUI.apk"))
+        assertTrue(SafetyWhitelist.isSystemPartitionPath("/system_ext/priv-app/MetaCore/MetaCore.apk"))
+        assertTrue(SafetyWhitelist.isSystemPartitionPath("/product/app/WebView/WebView.apk"))
+        assertTrue(SafetyWhitelist.isSystemPartitionPath("/vendor/app/QtiService/QtiService.apk"))
+        assertFalse(SafetyWhitelist.isSystemPartitionPath("/data/app/~~abc/com.bilibili.app.in/base.apk"))
+        assertFalse(SafetyWhitelist.isSystemPartitionPath(null))
+    }
 }

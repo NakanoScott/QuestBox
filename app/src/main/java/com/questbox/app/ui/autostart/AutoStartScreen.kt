@@ -226,7 +226,7 @@ fun AutoStartScreen(
                             onClick = { viewModel.toggleRestrictedFilter(privileges.l3Ready) }
                         )
                         VrFilterToggleChip(
-                            label = "显示系统应用",
+                            label = "显示系统应用（默认隐藏）",
                             selected = uiState.showSystemApps,
                             icon = Icons.Rounded.Android,
                             onClick = viewModel::toggleShowSystemApps
