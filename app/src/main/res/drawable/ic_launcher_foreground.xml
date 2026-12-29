@@ -3,17 +3,21 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Clean minimalist Apple-style QuestBox visor + toolbox emblem -->
+    <!--
+        QuestBox Adaptive Icon Foreground (108x108dp canvas, 72x72dp visible viewport, 66dp safe circle).
+        Emblem occupies [31.5..76.5] x [34.5..73.5] (45x39dp, centered at 54,54; max corner radius 26.1dp < 33dp safe radius)
+        so it renders with balanced breathing room on Meta Quest 3 Dock, App Library, and Unknown Sources masks.
+    -->
     <path
         android:fillColor="#0A84FF"
-        android:pathData="M24,38 C24,31.4 29.4,26 36,26 L72,26 C78.6,26 84,31.4 84,38 L84,56 C84,62.6 78.6,68 72,68 L61.5,68 C58.8,68 56.8,65.2 54,65.2 C51.2,65.2 49.2,68 46.5,68 L36,68 C29.4,68 24,62.6 24,56 Z" />
+        android:pathData="M31.5,43.5 C31.5,38.55 35.55,34.5 40.5,34.5 L67.5,34.5 C72.45,34.5 76.5,38.55 76.5,43.5 L76.5,57.0 C76.5,61.95 72.45,66.0 67.5,66.0 L59.625,66.0 C57.6,66.0 56.1,63.9 54.0,63.9 C51.9,63.9 50.4,66.0 48.375,66.0 L40.5,66.0 C35.55,66.0 31.5,61.95 31.5,57.0 Z" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M37,43 C37,40.8 38.8,39 41,39 L67,39 C69.2,39 71,40.8 71,43 L71,51 C71,53.2 69.2,55 67,55 L41,55 C38.8,55 37,53.2 37,51 Z" />
+        android:pathData="M41.25,47.25 C41.25,45.6 42.6,44.25 44.25,44.25 L63.75,44.25 C65.4,44.25 66.75,45.6 66.75,47.25 L66.75,53.25 C66.75,54.9 65.4,56.25 63.75,56.25 L44.25,56.25 C42.6,56.25 41.25,54.9 41.25,53.25 Z" />
     <path
         android:fillColor="#0A84FF"
-        android:pathData="M43,45 L49,45 L49,49 L43,49 Z M59,45 L65,45 L65,49 L59,49 Z" />
+        android:pathData="M45.75,48.75 L50.25,48.75 L50.25,51.75 L45.75,51.75 Z M57.75,48.75 L62.25,48.75 L62.25,51.75 L57.75,51.75 Z" />
     <path
         android:fillColor="#30D158"
-        android:pathData="M40,75 C40,73.3 41.3,72 43,72 L65,72 C66.7,72 68,73.3 68,75 C68,76.7 66.7,78 65,78 L43,78 C41.3,78 40,76.7 40,75 Z" />
+        android:pathData="M43.5,71.25 C43.5,69.98 44.48,69.0 45.75,69.0 L62.25,69.0 C63.52,69.0 64.5,69.98 64.5,71.25 C64.5,72.52 63.52,73.5 62.25,73.5 L45.75,73.5 C44.48,73.5 43.5,72.52 43.5,71.25 Z" />
 </vector>

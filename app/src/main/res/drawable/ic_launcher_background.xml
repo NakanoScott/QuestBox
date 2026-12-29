@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Full-bleed subtle dark radial gradient so the icon has crisp edge separation in Quest 3 dark UI -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="50"
+                android:gradientRadius="64"
+                android:startColor="#1E2A3F"
+                android:centerColor="#141A25"
+                android:endColor="#0B0E14" />
+        </aapt:attr>
+    </path>
+</vector>

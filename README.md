@@ -58,7 +58,7 @@ adb devices
 可以使用下方的 ADB 命令安装，同时作者也推荐使用 **Meta Quest Developer Hub（MQDH）** 进行安装——直接将 APK 文件拖入软件窗口即可完成安装/覆盖更新，更加方便且与 ADB 指令安装效果完全相同。
 
 ```bash
-adb install -r QuestBox-v1.0.0-prerelease.apk
+adb install -r QuestBox-v1.0.1.apk
 ```
 *(可选) 安装后立即触发 ART 全量 AOT 编译，首帧即享极致 90Hz 流畅度：*
 ```bash
