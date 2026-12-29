@@ -54,6 +54,8 @@ adb devices
 确认输出中出现你的设备序列号且状态为 `device`。
 
 ### 2. 安装 / 覆盖安装 QuestBox
+可以使用下方的 ADB 命令安装，同时作者也推荐使用 **Meta Quest Developer Hub（MQDH）** 进行安装——直接将 APK 文件拖入软件窗口即可完成安装/覆盖更新，更加方便且与 ADB 指令安装效果完全相同。
+
 ```bash
 adb install -r QuestBox-v1.0.0-prerelease.apk
 ```
