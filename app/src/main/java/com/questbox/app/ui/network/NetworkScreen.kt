@@ -189,10 +189,10 @@ fun NetworkScreen(
                         message = if (privileges.l3Ready) {
                             "未检测到 L2 权限，当前可通过 L3 (Shizuku) 写入与还原配置；建议授予 L2 实现重启后免激活。"
                         } else {
-                            "未检测到 L2 全局配置权限（WRITE_SECURE_SETTINGS）。你仍可查看当前值与实测 204 节点，点击右侧查看电脑有线 ADB 一键授权命令。"
+                            "未检测到 L2 全局配置权限（WRITE_SECURE_SETTINGS）。你仍可查看当前值与实测 204 节点，点击右侧查看电脑端开启指引。"
                         },
                         tone = PillTone.WARNING,
-                        actionLabel = "查看有线 ADB 命令",
+                        actionLabel = "查看电脑开启指引",
                         onAction = onOpenL2Guide
                     )
                 }
@@ -683,9 +683,9 @@ private fun WifiAutoConnectRepairCard(
 
         if (!l3Ready) {
             FeedbackBanner(
-                message = "读取并重置系统 Wi-Fi 自动连接黑名单需要 L3 (Shizuku) 权限。用电脑数据线连接 Quest 3 运行一条 ADB 命令即可立即开启。",
+                message = "读取并重置系统 Wi-Fi 自动连接黑名单需要 L3 (Shizuku) 权限，请在电脑打开项目主页执行有线 ADB 启动命令。",
                 tone = PillTone.INFO,
-                actionLabel = "查看有线 ADB 命令",
+                actionLabel = "查看电脑开启指引",
                 onAction = onOpenL3Guide
             )
         } else {

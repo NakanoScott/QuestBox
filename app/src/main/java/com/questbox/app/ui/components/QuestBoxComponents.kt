@@ -38,16 +38,16 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Terminal
-import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -64,21 +64,15 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -91,7 +85,8 @@ import com.questbox.app.domain.ShizukuStatus
 import com.questbox.app.domain.ThemeMode
 import com.questbox.app.ui.theme.QuestBoxMonoTextStyle
 import com.questbox.app.ui.theme.QuestBoxTheme
-import kotlinx.coroutines.delay
+
+private const val QUESTBOX_REPO_URL = "https://github.com/NakanoScott/QuestBox"
 
 private val PillShape = RoundedCornerShape(50)
 private val CardShape = RoundedCornerShape(16.dp)
@@ -1165,27 +1160,22 @@ private fun PrivilegeInteractiveChip(
 }
 
 /**
- * Reusable wired ADB command card with one-tap clipboard copy and confirmation state.
+ * Highlights the QuestBox GitHub project URL so users can open it on their PC browser
+ * and copy the wired ADB commands directly (since Quest 3 and PC clipboards do not sync).
  */
 @Composable
-private fun AdbCommandCard(
-    title: String,
-    subtitle: String? = null,
-    command: String,
-    badgeText: String? = null,
-    badgeTone: PillTone = PillTone.INFO,
-    onCopy: (String) -> Unit,
-    copied: Boolean
+private fun PcGuideRepoCard(
+    sectionHint: String
 ) {
     val colors = QuestBoxTheme.colors
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(ButtonShape)
-            .background(colors.elevatedSurface)
-            .border(1.dp, colors.cardBorder, ButtonShape)
+            .background(colors.accentBlue.copy(alpha = 0.08f))
+            .border(1.dp, colors.accentBlue.copy(alpha = 0.35f), ButtonShape)
             .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1197,68 +1187,64 @@ private fun AdbCommandCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                Icon(
+                    imageVector = Icons.Rounded.Computer,
+                    contentDescription = null,
+                    tint = colors.accentBlue,
+                    modifier = Modifier.size(18.dp)
+                )
                 Text(
-                    text = title,
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                    text = "请在电脑浏览器打开项目主页复制命令",
+                    style = MaterialTheme.typography.titleSmall,
                     color = colors.textPrimary,
                     modifier = Modifier.weight(1f, fill = false)
                 )
-                if (!badgeText.isNullOrBlank()) {
-                    StatusPill(text = badgeText, tone = badgeTone)
-                }
             }
             Spacer(modifier = Modifier.width(8.dp))
-            OutlinedButton(
-                onClick = { onCopy(command) },
-                modifier = Modifier.defaultMinSize(minHeight = 44.dp),
-                shape = SmallButtonShape,
-                border = BorderStroke(
-                    1.dp,
-                    if (copied) colors.successGreen else colors.accentBlue.copy(alpha = 0.55f)
-                ),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = if (copied) {
-                        colors.successGreen.copy(alpha = 0.14f)
-                    } else {
-                        colors.accentBlue.copy(alpha = 0.12f)
-                    },
-                    contentColor = if (copied) colors.successGreen else colors.accentBlue
-                ),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-            ) {
-                Icon(
-                    imageVector = if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
+            StatusPill(text = "电脑端操作", tone = PillTone.INFO)
+        }
+
+        Text(
+            text = "头显剪贴板与电脑不同步，且有线 ADB 命令需在电脑终端执行。请直接在电脑浏览器访问下方项目主页，从项目介绍中一键复制命令并运行：",
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.textSecondary
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(SmallButtonShape)
+                .background(colors.cardSurface)
+                .border(1.dp, colors.cardBorder, SmallButtonShape)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Public,
+                contentDescription = null,
+                tint = colors.accentBlue,
+                modifier = Modifier.size(18.dp)
+            )
+            SelectionContainer(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (copied) "已复制" else "复制命令",
-                    style = MaterialTheme.typography.labelMedium
+                    text = QUESTBOX_REPO_URL,
+                    style = QuestBoxMonoTextStyle.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.accentBlue
                 )
             }
         }
 
-        if (!subtitle.isNullOrBlank()) {
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary
-            )
-        }
-
-        SelectionContainer {
-            Text(
-                text = command,
-                style = QuestBoxMonoTextStyle,
-                color = colors.textPrimary
-            )
-        }
+        Text(
+            text = sectionHint,
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.textSecondary
+        )
     }
 }
 
 /**
- * L2 WRITE_SECURE_SETTINGS wired ADB guide dialog with one-tap copy for L2 and combined L2+L3 commands.
+ * L2 WRITE_SECURE_SETTINGS PC wired ADB guide dialog directing users to copy commands on their PC.
  */
 @Composable
 fun L2AdbGuideDialog(
@@ -1267,24 +1253,10 @@ fun L2AdbGuideDialog(
     onDismiss: () -> Unit
 ) {
     val colors = QuestBoxTheme.colors
-    val clipboardManager = LocalClipboardManager.current
-    var copiedTag by remember { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(copiedTag) {
-        if (copiedTag != null) {
-            delay(2500)
-            copiedTag = null
-        }
-    }
-
-    val copyWithTag: (String, String) -> Unit = { tag, cmd ->
-        clipboardManager.setText(AnnotatedString(cmd))
-        copiedTag = tag
-    }
 
     VrDialogContainer(
         onDismissRequest = onDismiss,
-        maxWidth = 620.dp,
+        maxWidth = 600.dp,
         header = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1303,7 +1275,7 @@ fun L2AdbGuideDialog(
                         modifier = Modifier.size(22.dp)
                     )
                     Text(
-                        text = "L2 全局配置 · 电脑有线 ADB 引导",
+                        text = "L2 全局配置 · 电脑开启指引",
                         style = MaterialTheme.typography.titleLarge,
                         color = colors.textPrimary,
                         maxLines = 2
@@ -1317,96 +1289,94 @@ fun L2AdbGuideDialog(
             }
         },
         footer = { innerWidth ->
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                if (innerWidth < 500.dp) {
+            val refreshLabel = if (privileges.l2WriteSecureSettings) "刷新状态" else "已执行，刷新状态"
+            if (innerWidth < 400.dp) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     VrPrimaryButton(
-                        text = if (copiedTag == "l2") "已复制 L2 命令" else "一键复制 L2 授权命令",
-                        icon = if (copiedTag == "l2") Icons.Rounded.Check else Icons.Rounded.ContentCopy,
-                        onClick = { copyWithTag("l2", privileges.adbGrantL2Command) },
+                        text = refreshLabel,
+                        icon = Icons.Rounded.Refresh,
+                        onClick = onRefresh,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        VrSecondaryButton(
-                            text = "已执行，刷新",
-                            icon = Icons.Rounded.Refresh,
-                            onClick = onRefresh,
-                            modifier = Modifier.weight(1f)
-                        )
-                        VrSecondaryButton(
-                            text = "关闭",
-                            onClick = onDismiss,
-                            modifier = Modifier.weight(0.75f)
-                        )
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        VrPrimaryButton(
-                            text = if (copiedTag == "l2") "已复制 L2 命令" else "一键复制 L2 命令",
-                            icon = if (copiedTag == "l2") Icons.Rounded.Check else Icons.Rounded.ContentCopy,
-                            onClick = { copyWithTag("l2", privileges.adbGrantL2Command) },
-                            modifier = Modifier.weight(1.2f)
-                        )
-                        VrSecondaryButton(
-                            text = "已执行，刷新",
-                            icon = Icons.Rounded.Refresh,
-                            onClick = onRefresh,
-                            modifier = Modifier.weight(1f)
-                        )
-                        VrSecondaryButton(
-                            text = "关闭",
-                            onClick = onDismiss
-                        )
-                    }
+                    VrSecondaryButton(
+                        text = "关闭",
+                        onClick = onDismiss,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    VrPrimaryButton(
+                        text = refreshLabel,
+                        icon = Icons.Rounded.Refresh,
+                        onClick = onRefresh,
+                        modifier = Modifier.weight(1.2f)
+                    )
+                    VrSecondaryButton(
+                        text = "关闭",
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(0.8f)
+                    )
                 }
             }
         }
     ) {
         Text(
-            text = "用 USB 数据线将 Quest 3 连接电脑（确认 adb devices 已识别并在头显中允许 USB 调试），在电脑终端执行以下有线 ADB 命令。L2 权限授权一次即永久生效，重启头显不会失效（除非卸载应用）。",
+            text = "L2 全局配置权限（WRITE_SECURE_SETTINGS）用于修改与还原 Wi-Fi 204 检测节点及 NTP 校时服务器。只需通过电脑有线 ADB 授权一次即永久生效，重启头显不会失效（卸载应用前持续有效）。",
             style = MaterialTheme.typography.bodyMedium,
             color = colors.textSecondary
         )
 
-        AdbCommandCard(
-            title = "1. 单独开启 L2（永久全局配置权限）",
-            subtitle = "解锁修改/还原 Wi-Fi 204 检测、备用回退节点与 NTP 时间服务器",
-            command = privileges.adbGrantL2Command,
-            badgeText = "永久有效",
-            badgeTone = PillTone.SUCCESS,
-            copied = copiedTag == "l2",
-            onCopy = { copyWithTag("l2", it) }
-        )
-
-        AdbCommandCard(
-            title = "2. 一键同时开启 L2 + L3 (Shizuku)",
-            subtitle = "连着电脑数据线时最省事，一条命令同时授予 L2 并启动 Shizuku 服务",
-            command = privileges.adbEnableL2AndL3Command,
-            badgeText = "推荐",
-            badgeTone = PillTone.INFO,
-            copied = copiedTag == "l2l3",
-            onCopy = { copyWithTag("l2l3", it) }
-        )
-
-        if (copiedTag != null) {
+        if (privileges.l2WriteSecureSettings) {
             FeedbackBanner(
-                message = "已复制有线 ADB 命令到剪贴板",
+                message = "L2 全局配置权限已就绪，可直接修改与还原网络设置。",
                 tone = PillTone.SUCCESS
+            )
+        }
+
+        PcGuideRepoCard(
+            sectionHint = "进入页面后查看「电脑有线 ADB 完整指令速查」→ 第 3 步（单开 L2）或第 5 步（一键同时开启 L2 + L3）。"
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(ButtonShape)
+                .background(colors.elevatedSurface)
+                .border(1.dp, colors.cardBorder, ButtonShape)
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "操作步骤",
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.textPrimary
+            )
+            GuideStepRow(
+                step = "1",
+                text = "用 USB-C 数据线连接 Quest 3 与电脑，戴上头显勾选「始终允许此计算机进行 USB 调试」。"
+            )
+            GuideStepRow(
+                step = "2",
+                text = "在电脑浏览器打开上方项目主页，复制第 3 步（仅开 L2）或第 5 步（L2 + L3 一步到位）命令并在电脑终端运行。"
+            )
+            GuideStepRow(
+                step = "3",
+                text = "执行完成后回到本窗口点击下方「已执行，刷新状态」，顶部 L2 变为「已就绪」即可。"
             )
         }
     }
 }
 
 /**
- * L3 Shizuku guide dialog prioritizing Wired ADB activation commands + Wireless ADB fallback.
+ * L3 Shizuku PC wired ADB guide dialog directing users to copy commands on their PC,
+ * while preserving in-headset Shizuku authorization and status refresh actions.
  */
 @Composable
 fun L3ShizukuGuideDialog(
@@ -1418,21 +1388,6 @@ fun L3ShizukuGuideDialog(
     onDismiss: () -> Unit
 ) {
     val colors = QuestBoxTheme.colors
-    val clipboardManager = LocalClipboardManager.current
-    var copiedTag by remember { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(copiedTag) {
-        if (copiedTag != null) {
-            delay(2500)
-            copiedTag = null
-        }
-    }
-
-    val copyWithTag: (String, String) -> Unit = { tag, cmd ->
-        clipboardManager.setText(AnnotatedString(cmd))
-        copiedTag = tag
-    }
-
     val status = privileges.l3ShizukuStatus
     val statusTone = when (status) {
         ShizukuStatus.READY -> PillTone.SUCCESS
@@ -1443,7 +1398,7 @@ fun L3ShizukuGuideDialog(
 
     VrDialogContainer(
         onDismissRequest = onDismiss,
-        maxWidth = 640.dp,
+        maxWidth = 620.dp,
         header = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1462,7 +1417,7 @@ fun L3ShizukuGuideDialog(
                         modifier = Modifier.size(22.dp)
                     )
                     Text(
-                        text = "L3 Shizuku · 电脑有线 ADB 引导",
+                        text = "L3 Shizuku · 电脑开启指引",
                         style = MaterialTheme.typography.titleLarge,
                         color = colors.textPrimary,
                         maxLines = 2
@@ -1479,21 +1434,21 @@ fun L3ShizukuGuideDialog(
             val primaryLabel = when (status) {
                 ShizukuStatus.READY -> "Shizuku 已授权"
                 ShizukuStatus.UNAUTHORIZED -> "一键请求 Shizuku 授权"
-                ShizukuStatus.NOT_RUNNING -> "打开 Shizuku 应用"
-                ShizukuStatus.NOT_INSTALLED -> "已安装，重新检测"
+                ShizukuStatus.NOT_RUNNING -> "已执行，刷新状态"
+                ShizukuStatus.NOT_INSTALLED -> "已安装并执行，刷新"
             }
             val primaryIcon = when (status) {
                 ShizukuStatus.READY -> Icons.Rounded.Check
                 ShizukuStatus.UNAUTHORIZED -> Icons.Rounded.Security
-                ShizukuStatus.NOT_RUNNING -> Icons.AutoMirrored.Rounded.OpenInNew
-                ShizukuStatus.NOT_INSTALLED -> Icons.Rounded.Refresh
+                ShizukuStatus.NOT_RUNNING, ShizukuStatus.NOT_INSTALLED -> Icons.Rounded.Refresh
             }
             val primaryClick = when (status) {
                 ShizukuStatus.READY -> ({})
                 ShizukuStatus.UNAUTHORIZED -> onRequestPermission
-                ShizukuStatus.NOT_RUNNING -> onOpenShizukuApp
-                ShizukuStatus.NOT_INSTALLED -> onRefresh
+                ShizukuStatus.NOT_RUNNING, ShizukuStatus.NOT_INSTALLED -> onRefresh
             }
+            val showSecondaryRefresh = status == ShizukuStatus.UNAUTHORIZED || status == ShizukuStatus.READY
+            val showOpenShizuku = status == ShizukuStatus.NOT_RUNNING
 
             if (innerWidth < 500.dp) {
                 Column(
@@ -1511,16 +1466,25 @@ fun L3ShizukuGuideDialog(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        VrSecondaryButton(
-                            text = "刷新状态",
-                            icon = Icons.Rounded.Refresh,
-                            onClick = onRefresh,
-                            modifier = Modifier.weight(1f)
-                        )
+                        if (showSecondaryRefresh) {
+                            VrSecondaryButton(
+                                text = "刷新状态",
+                                icon = Icons.Rounded.Refresh,
+                                onClick = onRefresh,
+                                modifier = Modifier.weight(1f)
+                            )
+                        } else if (showOpenShizuku) {
+                            VrSecondaryButton(
+                                text = "打开 Shizuku",
+                                icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                                onClick = onOpenShizukuApp,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                         VrSecondaryButton(
                             text = "关闭",
                             onClick = onDismiss,
-                            modifier = Modifier.weight(0.75f)
+                            modifier = Modifier.weight(if (showSecondaryRefresh || showOpenShizuku) 0.75f else 1f)
                         )
                     }
                 }
@@ -1534,14 +1498,23 @@ fun L3ShizukuGuideDialog(
                         icon = primaryIcon,
                         enabled = status != ShizukuStatus.READY,
                         onClick = primaryClick,
-                        modifier = Modifier.weight(1.3f)
+                        modifier = Modifier.weight(1.25f)
                     )
-                    VrSecondaryButton(
-                        text = "刷新状态",
-                        icon = Icons.Rounded.Refresh,
-                        onClick = onRefresh,
-                        modifier = Modifier.weight(0.85f)
-                    )
+                    if (showSecondaryRefresh) {
+                        VrSecondaryButton(
+                            text = "刷新状态",
+                            icon = Icons.Rounded.Refresh,
+                            onClick = onRefresh,
+                            modifier = Modifier.weight(0.85f)
+                        )
+                    } else if (showOpenShizuku) {
+                        VrSecondaryButton(
+                            text = "打开 Shizuku",
+                            icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                            onClick = onOpenShizukuApp,
+                            modifier = Modifier.weight(0.95f)
+                        )
+                    }
                     VrSecondaryButton(
                         text = "关闭",
                         onClick = onDismiss
@@ -1551,7 +1524,7 @@ fun L3ShizukuGuideDialog(
         }
     ) {
         Text(
-            text = "Shizuku 提供 ADB Shell（UID 2000）权限，可解锁 WLAN「无法自动连接」一键修复、自启动与后台管控、应用冻结/解冻、批量静默卸载与权限直改。头显重启后需重新激活 Shizuku，但已写入的限制与网络修复均持久保留。",
+            text = "Shizuku 提供 ADB Shell（UID 2000）权限，可解锁 WLAN「无法自动连接」一键修复、关闭自动更新、自启动与后台管控、应用冻结/批量卸载与权限直改。头显重启后需在电脑重新执行一次启动命令，但此前写入的策略均持久保留。",
             style = MaterialTheme.typography.bodyMedium,
             color = colors.textSecondary
         )
@@ -1561,74 +1534,27 @@ fun L3ShizukuGuideDialog(
                 message = effectiveHint,
                 tone = PillTone.WARNING
             )
-        }
-
-        if (copiedTag != null) {
+        } else {
+            val (statusMsg, bannerTone) = when (status) {
+                ShizukuStatus.READY ->
+                    "Shizuku（L3）已就绪，全部高级功能已解锁。" to PillTone.SUCCESS
+                ShizukuStatus.UNAUTHORIZED ->
+                    "检测到 Shizuku 服务正在运行！点击下方「一键请求 Shizuku 授权」并在弹窗中选择「始终允许」即可完成激活。" to PillTone.INFO
+                ShizukuStatus.NOT_RUNNING ->
+                    "已检测到 Shizuku 应用但服务尚未运行：无需在头显内手动折腾无线调试，直接用电脑打开项目主页执行启动命令即可一步启动。" to PillTone.WARNING
+                ShizukuStatus.NOT_INSTALLED ->
+                    "未检测到 Shizuku 应用（moe.shizuku.privileged.api）：请先按项目主页说明安装 Shizuku APK，再用电脑有线 ADB 一键启动。" to PillTone.WARNING
+            }
             FeedbackBanner(
-                message = "已复制电脑有线 ADB 命令到剪贴板",
-                tone = PillTone.SUCCESS
+                message = statusMsg,
+                tone = bannerTone
             )
         }
 
-        // Priority 1: Wired ADB commands (user's preferred workflow)
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Usb,
-                contentDescription = null,
-                tint = colors.accentBlue,
-                modifier = Modifier.size(18.dp)
-            )
-            Text(
-                text = "方式一：电脑有线 ADB 启动（最方便 · 推荐）",
-                style = MaterialTheme.typography.titleSmall,
-                color = colors.textPrimary
-            )
-        }
-
-        AdbCommandCard(
-            title = if (privileges.shizukuBinaryPath != null) {
-                "1. 启动 L3 Shizuku（已自动匹配本机路径）"
-            } else {
-                "1. 启动 L3 Shizuku（Shizuku v13.5+ 通用命令）"
-            },
-            subtitle = "连接数据线并在电脑终端直接运行，支持 macOS / Linux / Windows；启动后点击下方刷新并授权即可",
-            command = privileges.adbStartL3Command,
-            badgeText = "有线推荐",
-            badgeTone = PillTone.SUCCESS,
-            copied = copiedTag == "l3_direct",
-            onCopy = { copyWithTag("l3_direct", it) }
+        PcGuideRepoCard(
+            sectionHint = "进入页面后查看「电脑有线 ADB 完整指令速查」→ 前置条件（Shizuku 官方下载链接）及第 4 步（直接启动 Shizuku）/ 第 5 步（L2 + L3 一步到位）。"
         )
 
-        AdbCommandCard(
-            title = "2. 一键同时开启 L2 + L3 组合命令",
-            subtitle = "首次配置或重装后一条命令搞定 L2 永久授权 + L3 服务启动",
-            command = privileges.adbEnableL2AndL3Command,
-            badgeText = "一步到位",
-            badgeTone = PillTone.INFO,
-            copied = copiedTag == "l2l3",
-            onCopy = { copyWithTag("l2l3", it) }
-        )
-
-        if (privileges.shizukuBinaryPath != null) {
-            AdbCommandCard(
-                title = "3. 通用动态命令（Shizuku 更新版本后仍有效）",
-                subtitle = "自动解析最新安装路径，无需手动查找 base.apk 所在目录",
-                command = privileges.adbStartL3UniversalCommand,
-                copied = copiedTag == "l3_universal",
-                onCopy = { copyWithTag("l3_universal", it) }
-            )
-        }
-
-        Text(
-            text = "提示：若你安装的是旧版 Shizuku（v13.4 及以下），请改用：${privileges.adbStartL3LegacyCommand}",
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.textTertiary
-        )
-
-        // Priority 2: Wireless ADB fallback
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1639,21 +1565,25 @@ fun L3ShizukuGuideDialog(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "方式二：无电脑时的无线调试备用步骤",
+                text = "电脑有线开启步骤（推荐，无需在头显内手动启动 Shizuku）",
                 style = MaterialTheme.typography.titleSmall,
                 color = colors.textPrimary
             )
             GuideStepRow(
                 step = "1",
-                text = "在头显中安装并打开 Shizuku（包名：moe.shizuku.privileged.api）。"
+                text = "如尚未安装 Shizuku，先从项目主页提供的官方 Releases 链接下载并安装 APK 到头显（装好即可，无需手动在头显里配置启动）。"
             )
             GuideStepRow(
                 step = "2",
-                text = "在 Shizuku 中通过 Quest 无线调试配对并启动服务。"
+                text = "用 USB-C 数据线连接 Quest 3 与电脑，并在头显中勾选「始终允许此计算机进行 USB 调试」。"
             )
             GuideStepRow(
                 step = "3",
-                text = "待 Shizuku 显示「正在运行」后返回本页，点击下方按钮完成授权。"
+                text = "在电脑浏览器打开上方项目主页，复制第 4 步（单开 L3）或第 5 步（L2 + L3 一起开）命令并在电脑终端运行。"
+            )
+            GuideStepRow(
+                step = "4",
+                text = "回到本窗口点击下方「已执行，刷新状态」，待识别到服务运行后点击「一键请求 Shizuku 授权」并选择「始终允许」。"
             )
         }
     }

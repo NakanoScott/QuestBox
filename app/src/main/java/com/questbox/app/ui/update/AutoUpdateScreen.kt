@@ -214,9 +214,9 @@ fun AutoUpdateScreen(
 
                     if (!privileges.l3Ready) {
                         FeedbackBanner(
-                            message = "内核级 eBPF 断网与系统更新服务压制需要 L3 (Shizuku) 权限，连接电脑有线 ADB 执行一条命令即可立即激活。",
+                            message = "内核级 eBPF 断网与系统更新服务压制需要 L3 (Shizuku) 权限，请在电脑打开项目主页执行有线 ADB 启动命令即可立即激活。",
                             tone = PillTone.WARNING,
-                            actionLabel = "查看有线 ADB 命令",
+                            actionLabel = "查看电脑开启指引",
                             onAction = onOpenL3Guide
                         )
                     } else {

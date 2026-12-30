@@ -183,7 +183,7 @@ class PermissionStateMonitor(private val context: Context) {
         return when (_state.value.l3ShizukuStatus) {
             ShizukuStatus.READY -> null
             ShizukuStatus.NOT_INSTALLED -> "未检测到 Shizuku 应用，请先在头显中安装 Shizuku（moe.shizuku.privileged.api）。"
-            ShizukuStatus.NOT_RUNNING -> "Shizuku 服务未启动，请用数据线连接电脑执行下方有线 ADB 命令，或在 Shizuku 中通过无线调试启动。"
+            ShizukuStatus.NOT_RUNNING -> "Shizuku 服务未启动，请在电脑浏览器打开项目主页（github.com/NakanoScott/QuestBox）复制并执行有线 ADB 启动命令。"
             ShizukuStatus.UNAUTHORIZED -> {
                 try {
                     if (Shizuku.isPreV11()) {

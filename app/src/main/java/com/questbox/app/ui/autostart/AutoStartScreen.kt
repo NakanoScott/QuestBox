@@ -135,9 +135,9 @@ fun AutoStartScreen(
             if (!privileges.l3Ready) {
                 item(key = "l3_banner", contentType = "banner") {
                     FeedbackBanner(
-                        message = "自启动与后台管控 (AppOps) 依赖 L3 (Shizuku) 权限。您现在仍可查看应用列表及开机自启权限声明，点击右侧查看电脑有线 ADB 开启命令。",
+                        message = "自启动与后台管控 (AppOps) 依赖 L3 (Shizuku) 权限。您现在仍可查看应用列表及开机自启权限声明，点击右侧查看电脑端开启指引。",
                         tone = PillTone.WARNING,
-                        actionLabel = "激活 Shizuku",
+                        actionLabel = "查看电脑开启指引",
                         onAction = onOpenL3Guide
                     )
                 }
