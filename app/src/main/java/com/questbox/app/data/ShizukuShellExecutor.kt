@@ -356,10 +356,13 @@ class ShizukuShellExecutor(
         if (uid <= 0 && !bundle.containsKey(ShellUserService.KEY_OTA_EBPF)) {
             return OtaUpdateBlockStatus(loaded = false)
         }
+        val appOpsRestricted = bundle.getBoolean(ShellUserService.KEY_OTA_APPOPS, false)
+        val anyAppOpsRestricted = bundle.getBoolean(ShellUserService.KEY_OTA_APPOPS_ANY, appOpsRestricted)
         return OtaUpdateBlockStatus(
             updaterUid = uid,
             ebpfFirewallBlocked = bundle.getBoolean(ShellUserService.KEY_OTA_EBPF, false),
-            appOpsRestricted = bundle.getBoolean(ShellUserService.KEY_OTA_APPOPS, false),
+            appOpsRestricted = appOpsRestricted,
+            anyAppOpsRestricted = anyAppOpsRestricted,
             deviceIdleRemoved = bundle.getBoolean(ShellUserService.KEY_OTA_DEVICEIDLE, false),
             netPolicyBlacklisted = bundle.getBoolean(ShellUserService.KEY_OTA_NETPOLICY, false),
             globalOtaFlagDisabled = bundle.getBoolean(ShellUserService.KEY_OTA_GLOBAL_FLAG, false),

@@ -266,6 +266,7 @@ data class OtaUpdateBlockStatus(
     val updaterUid: Int = -1,
     val ebpfFirewallBlocked: Boolean = false,
     val appOpsRestricted: Boolean = false,
+    val anyAppOpsRestricted: Boolean = appOpsRestricted,
     val deviceIdleRemoved: Boolean = false,
     val netPolicyBlacklisted: Boolean = false,
     val globalOtaFlagDisabled: Boolean = false,
@@ -280,11 +281,12 @@ data class OtaUpdateBlockStatus(
     val isFullyBlocked: Boolean
         get() = loaded && ebpfFirewallBlocked && appOpsRestricted && deviceIdleRemoved && globalOtaFlagDisabled
 
-    /** True when persistent layers are active (e.g. after a reboot before eBPF is re-applied). */
+    /** True when persistent or partial blocking layers are active (e.g. after a reboot before eBPF is re-applied). */
     val isPartiallyBlocked: Boolean
         get() = loaded && !isFullyBlocked && (
             ebpfFirewallBlocked ||
                 appOpsRestricted ||
+                anyAppOpsRestricted ||
                 deviceIdleRemoved ||
                 netPolicyBlacklisted ||
                 globalOtaFlagDisabled

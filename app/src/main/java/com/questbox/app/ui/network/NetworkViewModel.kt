@@ -276,7 +276,7 @@ class NetworkViewModel(
                         otaBlockStatus = nextStatus,
                         otaFeedbackMessage = if (result.isSuccess) {
                             result.stdout.ifBlank {
-                                if (block) "已开启 Quest 3 自动更新彻底拦截。" else "已恢复 Quest 3 系统自动更新。"
+                                if (block) "已开启 Quest 3 自动更新彻底拦截。" else "已一键还原设置并开启 Quest 3 系统自动更新。"
                             }
                         } else {
                             result.userReadableError()

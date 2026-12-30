@@ -254,7 +254,7 @@ class SettingsRepository(
     suspend fun setOtaUpdateBlocked(block: Boolean): Pair<OtaUpdateBlockStatus, CommandResult> {
         val (status, res) = shellExecutor.setOtaUpdateBlocked(block)
         recordOperationLog(
-            action = if (block) "一键彻底拦截 Quest 3 自动更新" else "一键恢复 Quest 3 自动更新",
+            action = if (block) "一键彻底拦截 Quest 3 自动更新" else "一键还原设置（开启 Quest 3 自动更新）",
             detail = if (res.isSuccess) res.stdout else res.userReadableError(),
             success = res.isSuccess
         )

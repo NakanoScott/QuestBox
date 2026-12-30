@@ -1,6 +1,7 @@
 package com.questbox.app.data
 
 import com.questbox.app.domain.OperationLogEntry
+import com.questbox.app.domain.OtaUpdateBlockStatus
 import com.questbox.app.domain.PrivilegeSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -200,5 +201,44 @@ class SecurityAndLogTest {
         assertEquals("一键回退 全部配置", parsed[1].action)
         assertEquals("失败原因 细节", parsed[1].detail)
         assertEquals(false, parsed[1].success)
+    }
+
+    @Test
+    fun `OtaUpdateBlockStatus detects full, partial, partial-AppOps, and default states`() {
+        val defaultStatus = OtaUpdateBlockStatus(loaded = true)
+        assertFalse(defaultStatus.isFullyBlocked)
+        assertFalse(defaultStatus.isPartiallyBlocked)
+
+        val fullStatus = OtaUpdateBlockStatus(
+            updaterUid = 10006,
+            ebpfFirewallBlocked = true,
+            appOpsRestricted = true,
+            anyAppOpsRestricted = true,
+            deviceIdleRemoved = true,
+            netPolicyBlacklisted = true,
+            globalOtaFlagDisabled = true,
+            loaded = true
+        )
+        assertTrue(fullStatus.isFullyBlocked)
+        assertFalse(fullStatus.isPartiallyBlocked)
+
+        val partialAppOpsOnly = OtaUpdateBlockStatus(
+            updaterUid = 10006,
+            appOpsRestricted = false,
+            anyAppOpsRestricted = true,
+            loaded = true
+        )
+        assertFalse(partialAppOpsOnly.isFullyBlocked)
+        assertTrue(partialAppOpsOnly.isPartiallyBlocked)
+
+        val unloaded = OtaUpdateBlockStatus(
+            ebpfFirewallBlocked = true,
+            appOpsRestricted = true,
+            deviceIdleRemoved = true,
+            globalOtaFlagDisabled = true,
+            loaded = false
+        )
+        assertFalse(unloaded.isFullyBlocked)
+        assertFalse(unloaded.isPartiallyBlocked)
     }
 }

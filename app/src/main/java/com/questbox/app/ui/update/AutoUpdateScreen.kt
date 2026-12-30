@@ -72,6 +72,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+private val AutoUpdateCardShape = RoundedCornerShape(16.dp)
 private val InnerPanelShape = RoundedCornerShape(12.dp)
 private val SmallBadgeBoxShape = RoundedCornerShape(10.dp)
 
@@ -123,32 +124,43 @@ fun AutoUpdateScreen(
         uiState.operationLogs.filter { it.action.contains("自动更新") }.take(8)
     }
 
+    val isBlocking = status.mutating && status.mutatingTargetBlock == true
+    val isRestoring = status.mutating && status.mutatingTargetBlock == false
+
     Column(
-        modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        modifier = modifier.fillMaxSize()
     ) {
         // Pinned top feedback banner (scoped exclusively to AutoUpdateScreen)
         val feedback = uiState.otaFeedbackMessage
-        if (!feedback.isNullOrBlank()) {
-            FeedbackBanner(
-                message = feedback,
-                tone = uiState.otaFeedbackTone,
-                onDismiss = viewModel::dismissOtaFeedback
-            )
-        }
+        val hasTopBanner = !feedback.isNullOrBlank() || copiedTag != null
+        if (hasTopBanner) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (!feedback.isNullOrBlank()) {
+                    FeedbackBanner(
+                        message = feedback,
+                        tone = uiState.otaFeedbackTone,
+                        onDismiss = viewModel::dismissOtaFeedback
+                    )
+                }
 
-        if (copiedTag != null) {
-            FeedbackBanner(
-                message = "已复制网络屏蔽规则到剪贴板",
-                tone = PillTone.SUCCESS
-            )
+                if (copiedTag != null) {
+                    FeedbackBanner(
+                        message = "已复制网络屏蔽规则到剪贴板",
+                        tone = PillTone.SUCCESS
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
         }
 
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
-            contentPadding = PaddingValues(bottom = 24.dp),
+            contentPadding = PaddingValues(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // ============================================================
@@ -194,7 +206,7 @@ fun AutoUpdateScreen(
                             !privileges.l3Ready -> StatusPill(text = "需 L3", tone = PillTone.WARNING)
                             status.isFullyBlocked -> StatusPill(text = "已全面拦截", tone = PillTone.SUCCESS)
                             status.isPartiallyBlocked -> StatusPill(text = "部分拦截", tone = PillTone.WARNING)
-                            status.loaded -> StatusPill(text = "默认放行", tone = PillTone.NEUTRAL)
+                            status.loaded -> StatusPill(text = "官方默认", tone = PillTone.NEUTRAL)
                         }
                     }
 
@@ -224,36 +236,22 @@ fun AutoUpdateScreen(
                             Spacer(modifier = Modifier.height(12.dp))
                         }
 
-                        val isBlocking = status.mutating && status.mutatingTargetBlock == true
-                        val isRestoring = status.mutating && status.mutatingTargetBlock == false
-
                         FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            if (status.isFullyBlocked) {
-                                VrPrimaryButton(
-                                    text = if (isBlocking) "正在加固…" else "重新加固拦截",
-                                    icon = Icons.Rounded.Shield,
-                                    enabled = !status.loading && !status.mutating,
-                                    loading = isBlocking,
-                                    onClick = { pendingOtaBlockAction = true }
-                                )
-                            } else {
-                                VrDangerOutlinedButton(
-                                    text = if (isBlocking) "正在关闭自动更新…" else "一键彻底关闭自动更新",
-                                    icon = Icons.Rounded.Block,
-                                    enabled = !status.loading && !status.mutating,
-                                    onClick = { pendingOtaBlockAction = true }
-                                )
-                            }
-
-                            VrSecondaryButton(
-                                text = if (isRestoring) "正在恢复默认…" else "一键恢复自动更新",
-                                icon = Icons.Rounded.Restore,
-                                enabled = !status.loading && !status.mutating && (status.isFullyBlocked || status.isPartiallyBlocked),
-                                onClick = { pendingOtaBlockAction = false }
+                            VrPrimaryButton(
+                                text = when {
+                                    isBlocking && status.isFullyBlocked -> "正在加固…"
+                                    isBlocking -> "正在关闭自动更新…"
+                                    status.isFullyBlocked -> "重新加固拦截"
+                                    else -> "一键彻底关闭自动更新"
+                                },
+                                icon = if (status.isFullyBlocked) Icons.Rounded.Shield else Icons.Rounded.Block,
+                                enabled = !status.loading && !status.mutating,
+                                loading = isBlocking,
+                                onClick = { pendingOtaBlockAction = true }
                             )
 
                             VrSecondaryButton(
@@ -424,20 +422,72 @@ fun AutoUpdateScreen(
                 }
             }
         }
+
+        // ============================================================
+        // Pinned One-Tap Restore Footer Bar (matches NetworkScreen)
+        // ============================================================
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp, top = 4.dp),
+            shape = AutoUpdateCardShape,
+            color = colors.cardSurface,
+            contentColor = colors.textPrimary,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
+            border = BorderStroke(1.dp, colors.cardBorder)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+            ) {
+                VrDangerOutlinedButton(
+                    text = when {
+                        isRestoring -> "正在还原设置并开启自动更新…"
+                        privileges.l3Ready -> "一键还原设置（开启自动更新）"
+                        else -> "一键还原设置（开启自动更新 · 需 L3）"
+                    },
+                    icon = Icons.Rounded.Restore,
+                    enabled = !status.loading && !status.mutating,
+                    loading = isRestoring,
+                    onClick = {
+                        if (privileges.l3Ready) {
+                            pendingOtaBlockAction = false
+                        } else {
+                            onOpenL3Guide()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
     }
 
-    // Confirmation Dialog for Block / Restore
+    // Confirmation Dialog for Block / Restore (Two-step confirmation to prevent misclicks)
     val action = pendingOtaBlockAction
     if (action != null) {
+        val alreadyDefaultNote = if (!action && status.loaded && !status.isFullyBlocked && !status.isPartiallyBlocked) {
+            "当前实时检测显示已处于官方默认（允许自动更新）状态；如怀疑存在残留策略，仍可继续执行一次完整还原以确保全部 6 项归位。\n\n"
+        } else {
+            ""
+        }
         ConfirmActionDialog(
-            title = if (action) "确认彻底关闭 Quest 3 自动更新？" else "确认恢复 Quest 3 系统自动更新？",
+            title = if (action) "确认彻底关闭 Quest 3 自动更新？" else "确认一键还原设置（开启自动更新）？",
             message = if (action) {
-                "将针对系统更新服务 com.oculus.updater 应用 6 层防护（内核 eBPF 专属断网防火墙 + 移出系统省电白名单 + AppOps 后台/保活限制 + NetPolicy 黑名单 + 强停进程 + 全局 OTA 开关）。\n\n仅作用于更新服务独立 UID，不影响 Meta 商店、联机游戏与 Clash/NekoBox；随时可一键恢复默认。"
+                "将针对系统更新服务 com.oculus.updater 应用 6 层防护（内核 eBPF 专属断网防火墙 + 移出系统省电白名单 + AppOps 后台/保活限制 + NetPolicy 黑名单 + 强停进程 + 全局 OTA 开关）。\n\n仅作用于更新服务独立 UID，不影响 Meta 商店、联机游戏与 Clash/NekoBox；随时可通过底部按钮一键还原并开启自动更新。"
             } else {
-                "将解除 com.oculus.updater 的内核 eBPF 断网规则，并还原系统省电白名单、AppOps 后台权限、NetPolicy 黑名单与全局 OTA 开关至官方默认状态。"
+                "${alreadyDefaultNote}确定将自动更新拦截设置一键还原为官方默认并重新开启 Quest 3 系统自动更新吗？\n\n将依次还原以下 6 项系统策略：\n" +
+                    "• 解除 com.oculus.updater 内核 eBPF 断网防火墙规则\n" +
+                    "• 恢复系统省电白名单（DeviceIdle）\n" +
+                    "• 将 4 项 AppOps 后台 / 保活 / 唤醒策略恢复为默认（default）\n" +
+                    "• 移出 NetPolicy 后台联网黑名单\n" +
+                    "• 清除全局 OTA 关闭开关（ota_disable_automatic_update）\n" +
+                    "• 将更新服务休眠桶恢复为正常活跃状态（active）\n\n" +
+                    "提示：还原后头显将恢复自动检测与下载系统固件更新；若您此前在 Clash 或路由器中手动添加了屏蔽规则，需在对应工具中同步移除。"
             },
-            confirmText = if (action) "确认一键彻底关闭" else "确认恢复自动更新",
-            isDanger = action,
+            confirmText = if (action) "确认一键彻底关闭" else "确认还原并开启自动更新",
+            isDanger = !action,
             onConfirm = {
                 pendingOtaBlockAction = null
                 viewModel.setOtaUpdateBlocked(action)
@@ -483,9 +533,16 @@ private fun OtaProtectionLayerList(status: OtaUpdateBlockStatus) {
             LayerRow(
                 title = "3. AppOps 后台 / 前台保活 / 唤醒限制",
                 detail = "限制 RUN_IN_BACKGROUND、RUN_ANY_IN_BACKGROUND、START_FOREGROUND 与 WAKE_LOCK（重启持久）",
-                active = status.appOpsRestricted,
-                activeLabel = "已限制",
-                inactiveLabel = "默认允许"
+                statusLabel = when {
+                    status.appOpsRestricted -> "已限制"
+                    status.anyAppOpsRestricted -> "部分限制"
+                    else -> "默认允许"
+                },
+                statusTone = when {
+                    status.appOpsRestricted -> PillTone.SUCCESS
+                    status.anyAppOpsRestricted -> PillTone.WARNING
+                    else -> PillTone.NEUTRAL
+                }
             )
             SubtleDivider()
             LayerRow(
@@ -523,6 +580,21 @@ private fun LayerRow(
     activeLabel: String,
     inactiveLabel: String
 ) {
+    LayerRow(
+        title = title,
+        detail = detail,
+        statusLabel = if (active) activeLabel else inactiveLabel,
+        statusTone = if (active) PillTone.SUCCESS else PillTone.NEUTRAL
+    )
+}
+
+@Composable
+private fun LayerRow(
+    title: String,
+    detail: String,
+    statusLabel: String,
+    statusTone: PillTone
+) {
     val colors = QuestBoxTheme.colors
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -545,8 +617,8 @@ private fun LayerRow(
             )
         }
         StatusPill(
-            text = if (active) activeLabel else inactiveLabel,
-            tone = if (active) PillTone.SUCCESS else PillTone.NEUTRAL
+            text = statusLabel,
+            tone = statusTone
         )
     }
 }

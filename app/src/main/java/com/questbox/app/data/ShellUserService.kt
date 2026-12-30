@@ -330,7 +330,7 @@ class ShellUserService : IShellService.Stub {
                 verified.isFullyBlocked
             } else {
                 !verified.ebpfFirewallBlocked &&
-                    !verified.appOpsRestricted &&
+                    !verified.anyAppOpsRestricted &&
                     !verified.deviceIdleRemoved &&
                     !verified.netPolicyBlacklisted &&
                     !verified.globalOtaFlagDisabled
@@ -340,14 +340,14 @@ class ShellUserService : IShellService.Stub {
                 val msg = if (block) {
                     "已一键彻底拦截 Quest 3 自动更新：内核 eBPF 防火墙已阻断 OSUpdater (UID $uid) 全部联网，同时已移除系统白名单、限制后台与休眠唤醒、关闭全局 OTA 并清理更新进程（不影响商店、游戏与 Clash）。"
                 } else {
-                    "已一键恢复 Quest 3 系统自动更新至官方默认状态（已解除 eBPF 断网规则并还原系统白名单、后台策略与全局开关）。"
+                    "已一键还原设置并开启 Quest 3 系统自动更新至官方默认状态（已解除 eBPF 断网规则并还原系统省电白名单、后台策略、休眠桶与全局 OTA 开关）。"
                 }
                 buildOtaStatusBundle(exitCode = 0, stdout = msg, stderr = "", status = verified)
             } else if (errors.isEmpty()) {
                 val msg = if (block) {
                     "已下发自动更新拦截规则（部分持久层已生效；若重启后 eBPF 规则重置可再次点击开启）。"
                 } else {
-                    "已下发恢复系统自动更新命令，请核对上方各项实时状态。"
+                    "已下发一键还原命令，请核对上方 6 层实时状态。"
                 }
                 buildOtaStatusBundle(exitCode = 0, stdout = msg, stderr = "", status = verified)
             } else {
@@ -376,11 +376,14 @@ class ShellUserService : IShellService.Stub {
         val appOpsRes = runProcess(arrayOf("appops", "get", OCULUS_UPDATER_PKG))
         val appOpsOut = appOpsRes.getString(KEY_STDOUT, "").orEmpty()
         val parsedOps = AppOpsRepository.parseAppOpsOutput(appOpsOut)
-        val appOpsRestricted =
-            parsedOps[com.questbox.app.domain.ManagedAppOp.RUN_IN_BACKGROUND]?.isRestricted == true &&
-                parsedOps[com.questbox.app.domain.ManagedAppOp.RUN_ANY_IN_BACKGROUND]?.isRestricted == true &&
-                parsedOps[com.questbox.app.domain.ManagedAppOp.START_FOREGROUND]?.isRestricted == true &&
-                parsedOps[com.questbox.app.domain.ManagedAppOp.WAKE_LOCK]?.isRestricted == true
+        val managedOtaOpModes = listOf(
+            parsedOps[com.questbox.app.domain.ManagedAppOp.RUN_IN_BACKGROUND],
+            parsedOps[com.questbox.app.domain.ManagedAppOp.RUN_ANY_IN_BACKGROUND],
+            parsedOps[com.questbox.app.domain.ManagedAppOp.START_FOREGROUND],
+            parsedOps[com.questbox.app.domain.ManagedAppOp.WAKE_LOCK]
+        )
+        val appOpsRestricted = managedOtaOpModes.all { it?.isRestricted == true }
+        val anyAppOpsRestricted = managedOtaOpModes.any { it?.isRestricted == true }
 
         val wlRes = runProcess(arrayOf("dumpsys", "deviceidle", "whitelist"))
         val wlOut = wlRes.getString(KEY_STDOUT, "").orEmpty()
@@ -405,6 +408,7 @@ class ShellUserService : IShellService.Stub {
             updaterUid = uid,
             ebpfFirewallBlocked = ebpfBlocked,
             appOpsRestricted = appOpsRestricted,
+            anyAppOpsRestricted = anyAppOpsRestricted,
             deviceIdleRemoved = deviceIdleRemoved,
             netPolicyBlacklisted = netPolicyBlacklisted,
             globalOtaFlagDisabled = globalOtaFlagDisabled,
@@ -508,6 +512,7 @@ class ShellUserService : IShellService.Stub {
             putInt(KEY_OTA_UID, status.updaterUid)
             putBoolean(KEY_OTA_EBPF, status.ebpfFirewallBlocked)
             putBoolean(KEY_OTA_APPOPS, status.appOpsRestricted)
+            putBoolean(KEY_OTA_APPOPS_ANY, status.anyAppOpsRestricted)
             putBoolean(KEY_OTA_DEVICEIDLE, status.deviceIdleRemoved)
             putBoolean(KEY_OTA_NETPOLICY, status.netPolicyBlacklisted)
             putBoolean(KEY_OTA_GLOBAL_FLAG, status.globalOtaFlagDisabled)
@@ -728,6 +733,7 @@ class ShellUserService : IShellService.Stub {
         const val KEY_OTA_UID = "ota_uid"
         const val KEY_OTA_EBPF = "ota_ebpf"
         const val KEY_OTA_APPOPS = "ota_appops"
+        const val KEY_OTA_APPOPS_ANY = "ota_appops_any"
         const val KEY_OTA_DEVICEIDLE = "ota_deviceidle"
         const val KEY_OTA_NETPOLICY = "ota_netpolicy"
         const val KEY_OTA_GLOBAL_FLAG = "ota_global_flag"

@@ -356,18 +356,20 @@ fun VrDangerOutlinedButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    loading: Boolean = false,
     icon: ImageVector? = null
 ) {
     val colors = QuestBoxTheme.colors
     val red = colors.dangerRed
+    val isInteractive = enabled && !loading
     OutlinedButton(
         onClick = onClick,
-        enabled = enabled,
+        enabled = isInteractive,
         modifier = modifier.defaultMinSize(minHeight = 52.dp),
         shape = ButtonShape,
         border = BorderStroke(
             width = 1.5.dp,
-            color = if (enabled) red else red.copy(alpha = 0.35f)
+            color = if (isInteractive) red else red.copy(alpha = 0.35f)
         ),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = red.copy(alpha = 0.10f),
@@ -377,7 +379,14 @@ fun VrDangerOutlinedButton(
         ),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        if (icon != null) {
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                strokeWidth = 2.dp,
+                color = red
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+        } else if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,

@@ -30,7 +30,7 @@
      4. NetPolicy 后台联网黑名单
      5. Android 全局 OTA 开关（`ota_disable_automatic_update=1`）
      6. 受限休眠桶 + 强行停止更新进程
-   - 内置一键复制 **Clash / Mihomo 按包名精准屏蔽规则** 与 **路由器 / AdGuard 官方更新域名规则**（重启零依赖），支持一键恢复自动更新。
+   - 内置一键复制 **Clash / Mihomo 按包名精准屏蔽规则** 与 **路由器 / AdGuard 官方更新域名规则**（重启零依赖），底部常驻 **「一键还原设置（开启自动更新）」** 按钮并配备高风险二次确认弹窗，防止误触还原。
 3. **应用管理与快捷卸载（L1 + L3）**
    - 智能分类：`侧载 2D 应用` / `VR 应用与游戏` / `已冻结应用` / `系统应用（默认隐藏）`。
    - **默认隐藏所有系统应用**：除 Android 系统分区/标志位（`FLAG_SYSTEM` / `FLAG_UPDATED_SYSTEM_APP`）外，已将 Horizon OS 通过 OTA 更新到 `/data/app` 的 `com.oculus.*`、`com.meta.*`、`com.facebook.*`、`com.android.*`、`com.qualcomm.*`、`com.qti.*` 等内置系统组件统一归为系统应用，在**应用管理、自启动与后台、权限总管**三个模块中默认全部隐藏，仅在用户手动打开「显示系统应用」开关后才会显示，大幅降低误操作风险。
@@ -62,7 +62,7 @@ adb devices
 可以使用下方的 ADB 命令安装，同时作者也推荐使用 **Meta Quest Developer Hub（MQDH）** 进行安装——直接将 APK 文件拖入软件窗口即可完成安装/覆盖更新，更加方便且与 ADB 指令安装效果完全相同。
 
 ```bash
-adb install -r QuestBox-v1.0.1.apk
+adb install -r QuestBox-v1.0.2.apk
 ```
 *(可选) 安装后立即触发 ART 全量 AOT 编译，首帧即享极致 90Hz 流畅度：*
 ```bash
