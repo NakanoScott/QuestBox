@@ -48,7 +48,7 @@
 > **前置条件**：
 > 1. 在手机 Meta Horizon App 中开启头显的 **开发者模式**。
 > 2. 用 USB-C 数据线连接 Quest 3 与电脑，戴上头显勾选 **「始终允许此计算机进行 USB 调试」**。
-> 3. 若需使用 **L3 高级功能**，请先在头显中安装 **Shizuku**（包名：`moe.shizuku.privileged.api`），APK 下载地址（GitHub Releases）：https://github.com/RikkaApps/Shizuku/releases
+> 3. 若需使用 **L3 高级功能**，请先在头显中安装 **Shizuku**（包名：`moe.shizuku.privileged.api`），APK 下载地址（GitHub Releases）：https://github.com/RikkaApps/Shizuku/releases 。**只需安装好 APK 即可，不要在头显里手动折腾开启 Shizuku**，直接用下方 **第 4 步（单开 L3 / Shizuku）** 或 **第 5 步（L2 + L3 一起开）** 的电脑有线 ADB 指令一键启动。
 >
 > 以下所有指令均已适配 **macOS (zsh/bash) / Linux / Windows CMD / Windows PowerShell 5.1 & 7**，直接复制粘贴执行即可。
 
@@ -81,20 +81,26 @@ adb shell cmd package compile -m speed -f com.questbox.app
 adb shell pm grant com.questbox.app android.permission.WRITE_SECURE_SETTINGS
 ```
 
-### 4. 启动 L3 Shizuku 服务（解锁 WLAN 无法自动连接修复、关闭自动更新、自启动管控、冻结/批量卸载、权限直改）
-> 注：头显每次重启后需重新激活 Shizuku 服务，但此前写入的后台限制、冻结状态、网络与大部分自动更新策略会持久保留。
+### 4. 直接开启 Shizuku（激活 L3 权限，强烈推荐用电脑 ADB 指令启动）
 
-- **Shizuku v13.5 及以上（当前推荐，通用动态路径，兼容所有系统终端）**：
+> [!TIP]
+> **不要在头显里手动开启 Shizuku！**
+> 在 Quest 头显内通过无线调试、分屏输配对码等方式启动 Shizuku 非常繁琐且容易失败。**只需提前把 Shizuku 安装到头显中，然后直接用电脑有线 ADB 执行下方对应指令，即可一步直接启动 Shizuku 服务（即激活 L3 权限）**，无需在头显的 Shizuku App 里做任何启动配置。
+>
+> 执行成功后，打开头显中的 QuestBox，点击顶部 L3 状态条并在授权弹窗中点一次 **「始终允许」** 即可解锁全部 L3 高级功能（WLAN 无法自动连接修复、关闭自动更新、自启动管控、冻结/批量卸载、权限直改）。
+> *(注：头显每次重启后 Shizuku 服务会停止，届时只需重新连电脑执行一次下方指令即可，此前已写入的后台限制、冻结状态、网络与大部分自动更新策略会持久保留。)*
+
+- **【直接启动 Shizuku / 开启 L3 权限】Shizuku v13.5 及以上（当前推荐，绝大多数用户直接复制执行这一条即可）**：
 ```bash
 adb shell "pm path moe.shizuku.privileged.api | grep base.apk | head -n 1 | sed 's/^package://;s:base.apk:lib/arm64/libshizuku.so:' | sh"
 ```
-- **旧版 Shizuku（v13.4 及以下）**：
+- **【直接启动 Shizuku / 开启 L3 权限】旧版 Shizuku（v13.4 及以下备用）**：
 ```bash
 adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh
 ```
 
-### 5. 一键同时开启 L2 + L3（连数据线时最省事的组合命令）
-一条命令同时授予 L2 永久权限并启动 L3 Shizuku 服务（启动后在头显打开 QuestBox 点击顶部 L3 状态条完成一次授权即可）：
+### 5. 一键同时开启 L2 + L3（直接启动 Shizuku 的最省事组合命令）
+不想分两步执行的话，直接用电脑执行这一条命令即可**同时授予 L2 永久权限 + 直接启动 Shizuku（L3 权限）**（同样无需在头显内操作 Shizuku，启动后打开 QuestBox 点一次授权即可）：
 ```bash
 adb shell "pm grant com.questbox.app android.permission.WRITE_SECURE_SETTINGS && pm path moe.shizuku.privileged.api | grep base.apk | head -n 1 | sed 's/^package://;s:base.apk:lib/arm64/libshizuku.so:' | sh"
 ```
